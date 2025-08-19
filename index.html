@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<title>doda li f aya</title>
+<style>
+  body {
+    background-color: #111;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  h1 {
+    font-size: 48px;
+    margin: 20px 0 10px 0;
+    user-select: none;
+    text-shadow: 2px 2px 5px #00ff00;
+  }
+  canvas {
+    background-color: black;
+    display: block;
+    border: 2px solid #0f0;
+  }
+</style>
+</head>
+<body>
+  <h1>Doda Li F Aya</h1>
+  <canvas id="game" width="400" height="400"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scale = 20;
+const rows = canvas.height / scale;
+const cols = canvas.width / scale;
+
+let snake = [{x: 0, y: 0}];
+let direction = {x: scale, y: 0};
+let food = generateFood();
+
+function generateFood() {
+  let foodX, foodY;
+  do {
+    foodX = Math.floor(Math.random() * cols) * scale;
+    foodY = Math.floor(Math.random() * rows) * scale;
+  } while(snake.some(segment => segment.x === foodX && segment.y === foodY));
+  return {x: foodX, y: foodY};
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // رسم الطعام
+  ctx.fillStyle = 'red';
+  ctx.fillRect(food.x, food.y, scale, scale);
+
+  // رسم الثعبان
+  ctx.fillStyle = 'lime';
+  snake.forEach(segment => ctx.fillRect(segment.x, segment.y, scale, scale));
+}
+
+function update() {
+  const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+
+  if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height) {
+   alert('Aya klaha doud: ' + snake.length);
+    resetGame();
+    return;
+  }
+
+  if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+   alert('Aya khrat doud: ' + snake.length);
+    resetGame();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if (head.x === food.x && head.y === food.y) {
+    food = generateFood();
+  } else {
+    snake.pop();
+  }
+}
+
+function resetGame() {
+  snake = [{x: 0, y: 0}];
+  direction = {x: scale, y: 0};
+  food = generateFood();
+}
+
+window.addEventListener('keydown', e => {
+  switch(e.key) {
+    case 'ArrowUp':
+      if (direction.y === 0) direction = {x: 0, y: -scale};
+      break;
+    case 'ArrowDown':
+      if (direction.y === 0) direction = {x: 0, y: scale};
+      break;
+    case 'ArrowLeft':
+      if (direction.x === 0) direction = {x: -scale, y: 0};
+      break;
+    case 'ArrowRight':
+      if (direction.x === 0) direction = {x: scale, y: 0};
+      break;
+  }
+});
+
+function gameLoop() {
+  update();
+  draw();
+}
+
+setInterval(gameLoop, 150);
+</script>
+</body>
+</html>
